@@ -8,12 +8,12 @@
 
 | Field | Detail |
 | :--- | :--- |
-| **Group / Team / Batch Name** | Batch 2026 - Logistics Engineering Group 11 |
-| **Student Name** | [Enter Student Full Name] |
-| **Student ID / Register Number** | [Enter Student Register / Roll Number] |
+| **Group / Team / Batch Name** | **Aleph** |
+| **Student Names & Register Numbers** | 1. **Gagan pervaje** (1BM25AD015)<br>2. **Nayan Sarda** (1BM25AD034)<br>3. **Maanas Bhandari** (1BM25AD030) |
 | **Project Title** | **11. Logistics Shipment and Delivery Tracking System** |
-| **Course / Lab / Batch** | Enterprise Full Stack Development Lab (Spring Boot + Angular + MySQL) |
-| **Submission Date** | 26-11-2026 |
+| **Course / Lab / Batch** | **Skill Lab** |
+| **Submission Date** | **28-11-2026** |
+| **GitHub Repository** | [https://github.com/saisudarshanb08-commits/lnt](https://github.com/saisudarshanb08-commits/lnt) |
 
 ---
 
