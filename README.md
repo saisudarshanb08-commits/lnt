@@ -9,11 +9,10 @@
 | Field | Detail |
 | :--- | :--- |
 | **Group / Team / Batch Name** | **Aleph** |
-| **Student Names & Register Numbers** | 1. **Gagan pervaje** (1BM25AD015)<br>2. **Nayan Sarda** (1BM25AD034)<br>3. **Maanas Bhandari** (1BM25AD030) |
+| **Student Names & Register Numbers** | 1. **BODDEPALLI SAI SUDARSHAN** (1BM25AD010)<br>2. **Gagan pervaje** (1BM25AD015)<br>3. **Nayan Sarda** (1BM25AD034)<br>4. **Maanas Bhandari** (1BM25AD030) |
 | **Project Title** | **11. Logistics Shipment and Delivery Tracking System** |
 | **Course / Lab / Batch** | **Skill Lab** |
 | **Submission Date** | **28-11-2026** |
-| **GitHub Repository** | [https://github.com/saisudarshanb08-commits/lnt](https://github.com/saisudarshanb08-commits/lnt) |
 
 ---
 
