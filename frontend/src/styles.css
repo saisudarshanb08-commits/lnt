@@ -1,0 +1,192 @@
+/* Global Styles for L&T Logistics Tracking System */
+:root {
+  --lnt-navy: #0f2b46;
+  --lnt-blue: #005696;
+  --lnt-gold: #c9922b;
+  --lnt-light-blue: #e8f1f8;
+  --lnt-dark: #1b263b;
+  --lnt-gray: #6c757d;
+  --lnt-light-gray: #f8f9fa;
+  --lnt-success: #198754;
+  --lnt-warning: #fd7e14;
+  --lnt-danger: #dc3545;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #212529;
+  background-color: #f4f6f9;
+  min-height: 100vh;
+}
+
+/* Navbar styling */
+.navbar-lnt {
+  background: linear-gradient(135deg, #0b2239 0%, #004275 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.brand-badge {
+  background-color: var(--lnt-gold);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* Card Styling */
+.card {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background-color: #ffffff;
+  font-weight: 600;
+}
+
+/* Dashboard Metric Cards */
+.metric-card {
+  border-left: 4px solid var(--lnt-blue);
+  background: #ffffff;
+}
+
+.metric-card.card-warning {
+  border-left-color: var(--lnt-warning);
+}
+
+.metric-card.card-danger {
+  border-left-color: var(--lnt-danger);
+}
+
+.metric-card.card-success {
+  border-left-color: var(--lnt-success);
+}
+
+.metric-card.card-info {
+  border-left-color: #0dcaf0;
+}
+
+/* Status Badges */
+.status-badge {
+  font-weight: 600;
+  font-size: 0.78rem;
+  padding: 0.35em 0.75em;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.status-booked {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.status-picked_up {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-in_transit {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.status-out_for_delivery {
+  background-color: #ffedd5;
+  color: #c2410c;
+}
+
+.status-delivered {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.status-cancelled {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* Timeline Vertical Stepper */
+.timeline {
+  position: relative;
+  padding: 20px 0 20px 20px;
+  margin-left: 20px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: #cbd5e1;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 28px;
+}
+
+.timeline-item:last-child {
+  margin-bottom: 0;
+}
+
+.timeline-marker {
+  position: absolute;
+  left: -28px;
+  top: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px #005696;
+  background-color: #005696;
+}
+
+.timeline-item.active .timeline-marker {
+  background-color: var(--lnt-success);
+  box-shadow: 0 0 0 2px var(--lnt-success);
+}
+
+.timeline-content {
+  background: #ffffff;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Button & Action Styling */
+.btn-lnt-primary {
+  background-color: #005696;
+  border-color: #005696;
+  color: #ffffff;
+}
+
+.btn-lnt-primary:hover {
+  background-color: #004375;
+  border-color: #004375;
+  color: #ffffff;
+}
+
+/* Table Enhancements */
+.table th {
+  font-weight: 600;
+  color: #475569;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background-color: #f8fafc;
+}
+
+.table td {
+  vertical-align: middle;
+  font-size: 0.92rem;
+}

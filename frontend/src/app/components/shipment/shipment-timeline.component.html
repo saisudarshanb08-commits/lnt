@@ -1,0 +1,250 @@
+<div class="container py-4" style="max-width: 1000px;">
+  <!-- Breadcrumb & Nav -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a routerLink="/shipments">Shipments</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Tracking Timeline</li>
+      </ol>
+    </nav>
+    <div class="d-flex gap-2">
+      <a routerLink="/shipments" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back
+      </a>
+      <button class="btn btn-primary btn-sm btn-lnt-primary" (click)="openAddEventModal()" [disabled]="loading || !timelineData">
+        <i class="bi bi-plus-circle-fill me-1"></i> Record Milestone Event
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+    <button type="button" class="btn-close" (click)="successMessage = null"></button>
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <div class="text-muted small mt-2">Fetching consignment timeline from Spring Boot backend...</div>
+  </div>
+
+  <div *ngIf="!loading && timelineData">
+    <!-- Overdue Alert Banner -->
+    <div *ngIf="timelineData.overdue" class="alert alert-danger shadow-sm border-danger d-flex align-items-center justify-content-between mb-4">
+      <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-exclamation-triangle-fill fs-3 text-danger"></i>
+        <div>
+          <h6 class="mb-0 fw-bold">OVERDUE CONSIGNMENT WARNING</h6>
+          <small>Expected delivery date was <strong>{{ timelineData.shipment.expectedDeliveryDate }}</strong>. This shipment requires priority expediting.</small>
+        </div>
+      </div>
+      <span class="badge bg-danger fs-6 px-3 py-2">Delayed</span>
+    </div>
+
+    <!-- Header Summary Card -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-muted small text-uppercase">Tracking Number:</span>
+              <h3 class="fw-bold font-monospace text-primary mb-0">{{ timelineData.shipment.trackingNumber }}</h3>
+              <span class="status-badge ms-2" [ngClass]="getStatusClass(timelineData.shipment.shipmentStatus)">
+                {{ timelineData.shipment.shipmentStatus }}
+              </span>
+            </div>
+            <div class="text-muted small mt-1">
+              Registered on {{ timelineData.shipment.createdDate }} &bull; Expected Delivery: <span class="fw-semibold text-dark">{{ timelineData.shipment.expectedDeliveryDate }}</span>
+            </div>
+          </div>
+
+          <div class="text-end">
+            <span class="text-muted small text-uppercase d-block">Consignment Weight</span>
+            <span class="fs-4 fw-bold text-dark">{{ timelineData.shipment.weight }} kg</span>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Progress Bar Stepper -->
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Overall Fulfillment Progress</span>
+            <span class="fw-bold text-dark">{{ timelineData.progressPercentage }}% Completed</span>
+          </div>
+          <div class="progress" style="height: 10px;">
+            <div class="progress-bar bg-primary" role="progressbar" [style.width.%]="timelineData.progressPercentage"></div>
+          </div>
+        </div>
+
+        <!-- Milestone Stage Badges -->
+        <div class="row g-1 text-center mt-3 pt-2 border-top">
+          <div class="col" *ngFor="let stage of stages; let i = index">
+            <div class="p-2 rounded" [ngClass]="{
+              'bg-primary text-white fw-semibold shadow-sm': timelineData.shipment.shipmentStatus === stage,
+              'bg-light text-dark': getStageIndex(timelineData.shipment.shipmentStatus) >= i && timelineData.shipment.shipmentStatus !== stage,
+              'bg-white text-muted border': getStageIndex(timelineData.shipment.shipmentStatus) < i
+            }">
+              <small style="font-size: 0.72rem;">{{ stage }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metadata Grid (Customer, Hub, Driver) -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 p-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-building text-primary fs-5"></i>
+            <h6 class="mb-0 fw-bold">Customer / Client</h6>
+          </div>
+          <div class="fw-semibold text-dark">{{ timelineData.shipment.customer?.name }}</div>
+          <small class="text-muted font-monospace">{{ timelineData.shipment.customer?.customerCode }}</small>
+          <div class="small text-muted mt-2"><i class="bi bi-telephone me-1"></i>{{ timelineData.shipment.customer?.phone }}</div>
+          <div class="small text-muted"><i class="bi bi-envelope me-1"></i>{{ timelineData.shipment.customer?.email }}</div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 p-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-geo-alt-fill text-danger fs-5"></i>
+            <h6 class="mb-0 fw-bold">Route &amp; Destination</h6>
+          </div>
+          <div class="small text-muted mb-1">
+            <strong>Origin Hub:</strong> {{ timelineData.shipment.originHub?.hubName }} ({{ timelineData.shipment.originHub?.city }})
+          </div>
+          <div class="small text-muted">
+            <strong>Destination City:</strong> {{ timelineData.shipment.destinationCity }}
+          </div>
+          <div class="small text-muted mt-1">
+            <strong>Site Address:</strong> {{ timelineData.shipment.destinationAddress }}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 p-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-person-badge-fill text-success fs-5"></i>
+            <h6 class="mb-0 fw-bold">Assigned Driver</h6>
+          </div>
+          <div *ngIf="timelineData.shipment.driver">
+            <div class="fw-semibold text-dark">{{ timelineData.shipment.driver.fullName }}</div>
+            <small class="text-muted font-monospace">{{ timelineData.shipment.driver.driverCode }}</small>
+            <div class="small text-muted mt-2"><i class="bi bi-telephone me-1"></i>{{ timelineData.shipment.driver.phone }}</div>
+            <div class="small text-muted"><i class="bi bi-card-text me-1"></i>{{ timelineData.shipment.driver.licenceNumber }}</div>
+          </div>
+          <div *ngIf="!timelineData.shipment.driver" class="text-center py-2 text-muted">
+            <i class="bi bi-person-x fs-3 d-block mb-1 text-secondary"></i>
+            <small>No driver assigned yet.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Milestone Events Vertical Timeline Card -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold text-dark">
+          <i class="bi bi-clock-history text-primary me-2"></i>Consignment Milestone History ({{ timelineData.events.length }} Events)
+        </h6>
+        <button class="btn btn-outline-primary btn-sm" (click)="openAddEventModal()">
+          <i class="bi bi-plus-lg me-1"></i> Add Milestone
+        </button>
+      </div>
+
+      <div class="card-body">
+        <div *ngIf="timelineData.events.length === 0" class="text-center py-4 text-muted">
+          No milestone events logged for this shipment.
+        </div>
+
+        <div class="timeline" *ngIf="timelineData.events.length > 0">
+          <div class="timeline-item" *ngFor="let ev of timelineData.events; let last = last" [class.active]="last">
+            <div class="timeline-marker"></div>
+            <div class="timeline-content">
+              <div class="d-flex flex-wrap justify-content-between align-items-center mb-1">
+                <span class="status-badge" [ngClass]="getStatusClass(ev.eventStatus)">
+                  {{ ev.eventStatus }}
+                </span>
+                <span class="text-muted small font-monospace">
+                  <i class="bi bi-calendar-event me-1"></i>{{ ev.eventDateTime }}
+                </span>
+              </div>
+              <p class="mb-1 text-dark fw-medium">{{ ev.remarks }}</p>
+              <div class="d-flex flex-wrap gap-3 text-muted small mt-2 pt-1 border-top">
+                <span *ngIf="ev.hub"><i class="bi bi-geo-alt me-1"></i>{{ ev.hub.hubName }}</span>
+                <span><i class="bi bi-person-check me-1"></i>Logged by: {{ ev.updatedBy }}</span>
+                <span class="font-monospace text-secondary">Event #{{ ev.eventId }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Milestone Event Modal -->
+  <div *ngIf="isAddEventOpen" class="modal fade show d-block" style="background-color: rgba(0,0,0,0.5);" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold text-dark">
+            <i class="bi bi-node-plus-fill text-primary me-2"></i>Append Tracking Milestone Event
+          </h5>
+          <button type="button" class="btn-close" (click)="closeAddEventModal()"></button>
+        </div>
+        <div class="modal-body">
+          <form (ngSubmit)="submitNewEvent()">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">New Event Status <span class="text-danger">*</span></label>
+              <select class="form-select" [(ngModel)]="newEvent.eventStatus" name="eventStatus" required>
+                <option value="PICKED_UP">PICKED_UP (Collected by driver)</option>
+                <option value="IN_TRANSIT">IN_TRANSIT (Dispatched on corridor)</option>
+                <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY (Loaded on local truck)</option>
+                <option value="DELIVERED">DELIVERED (Signed &amp; Handed Over)</option>
+                <option value="CANCELLED">CANCELLED (Consignment cancelled)</option>
+              </select>
+              <small class="text-muted">Recording this event will automatically sync the shipment's current status!</small>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Associated Hub (Optional)</label>
+              <select class="form-select" [(ngModel)]="newEvent.hubId" name="hubId">
+                <option [ngValue]="null">-- Origin / In-Transit Hub --</option>
+                <option *ngFor="let h of hubs" [ngValue]="h.hubId">
+                  {{ h.hubName }} ({{ h.city }})
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Remarks &amp; Notes <span class="text-danger">*</span></label>
+              <textarea class="form-control" rows="3" [(ngModel)]="newEvent.remarks" name="remarks" required placeholder="Enter milestone details, route checkpoint or handover confirmation note"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Updated By (Staff Name / Role) <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" [(ngModel)]="newEvent.updatedBy" name="updatedBy" required placeholder="e.g. Hub Supv K. Rao">
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="closeAddEventModal()">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm btn-lnt-primary" [disabled]="submittingEvent">
+                <span *ngIf="submittingEvent" class="spinner-border spinner-border-sm me-1" role="status"></span>
+                Record Event &amp; Sync Status
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

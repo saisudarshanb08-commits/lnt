@@ -1,0 +1,120 @@
+<div class="container py-4" style="max-width: 900px;">
+  <!-- Header -->
+  <div class="text-center mb-4">
+    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex p-3 mb-2">
+      <i class="bi bi-search fs-2"></i>
+    </div>
+    <h2 class="h4 fw-bold text-dark mb-1">Track Consignment &amp; Milestones</h2>
+    <p class="text-muted small">Enter your consignment tracking number to view real-time delivery status and event history</p>
+  </div>
+
+  <!-- Search Card -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+      <form (ngSubmit)="trackConsignment()">
+        <div class="input-group input-group-lg mb-2">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-upc-scan text-primary"></i></span>
+          <input type="text" class="form-control border-start-0 font-monospace" placeholder="e.g. TRK-2026-0001" [(ngModel)]="trackingInput" name="trackingInput" required>
+          <button class="btn btn-primary btn-lnt-primary px-4 fw-semibold" type="submit" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-1" role="status"></span>
+            {{ loading ? 'Tracking...' : 'Track' }}
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick sample tracking chips -->
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-3 small text-muted">
+        <span>Try sample consignments:</span>
+        <button *ngFor="let sample of sampleTrackingNumbers" type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 font-monospace" (click)="trackConsignment(sample)">
+          {{ sample }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="errorMessage" class="alert alert-danger shadow-sm d-flex align-items-center gap-2">
+    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+    <div>{{ errorMessage }}</div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <div class="text-muted small mt-2">Locating consignment records across hubs...</div>
+  </div>
+
+  <!-- Result Display -->
+  <div *ngIf="!loading && timelineData">
+    <!-- Overdue Warning -->
+    <div *ngIf="timelineData.overdue" class="alert alert-danger shadow-sm border-danger d-flex align-items-center gap-3 mb-3">
+      <i class="bi bi-clock-history fs-3"></i>
+      <div>
+        <strong>Delayed Consignment:</strong> This shipment has exceeded its expected delivery date of {{ timelineData.shipment.expectedDeliveryDate }}.
+      </div>
+    </div>
+
+    <!-- Status Overview Card -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+          <div>
+            <span class="text-muted small text-uppercase">Tracking Number</span>
+            <h3 class="fw-bold font-monospace text-primary mb-0">{{ timelineData.shipment.trackingNumber }}</h3>
+          </div>
+          <div class="text-end">
+            <span class="status-badge fs-6 px-3 py-2" [ngClass]="getStatusClass(timelineData.shipment.shipmentStatus)">
+              {{ timelineData.shipment.shipmentStatus }}
+            </span>
+          </div>
+        </div>
+
+        <div class="progress mb-3" style="height: 10px;">
+          <div class="progress-bar bg-primary" role="progressbar" [style.width.%]="timelineData.progressPercentage"></div>
+        </div>
+
+        <div class="row g-3 text-muted small pt-2 border-top">
+          <div class="col-md-3">
+            <strong>Customer:</strong><br>{{ timelineData.shipment.customer?.name }}
+          </div>
+          <div class="col-md-3">
+            <strong>Origin Hub:</strong><br>{{ timelineData.shipment.originHub?.city }} ({{ timelineData.shipment.originHub?.hubName }})
+          </div>
+          <div class="col-md-3">
+            <strong>Destination:</strong><br>{{ timelineData.shipment.destinationCity }}
+          </div>
+          <div class="col-md-3">
+            <strong>Expected Delivery:</strong><br><span class="text-dark fw-semibold">{{ timelineData.shipment.expectedDeliveryDate }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Milestones Timeline Card -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-signpost-split text-primary me-2"></i>Milestone History</h6>
+        <a [routerLink]="['/shipments', timelineData.shipment.trackingNumber, 'timeline']" class="btn btn-sm btn-outline-primary">
+          Open Operations Timeline &rarr;
+        </a>
+      </div>
+      <div class="card-body">
+        <div class="timeline">
+          <div class="timeline-item" *ngFor="let ev of timelineData.events; let last = last" [class.active]="last">
+            <div class="timeline-marker"></div>
+            <div class="timeline-content">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="status-badge" [ngClass]="getStatusClass(ev.eventStatus)">
+                  {{ ev.eventStatus }}
+                </span>
+                <span class="text-muted small font-monospace">{{ ev.eventDateTime }}</span>
+              </div>
+              <p class="mb-1 text-dark">{{ ev.remarks }}</p>
+              <small class="text-muted" *ngIf="ev.hub"><i class="bi bi-geo-alt me-1"></i>{{ ev.hub.hubName }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

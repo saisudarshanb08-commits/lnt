@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot - LogisticsApplication",
+      "request": "launch",
+      "mainClass": "com.lnt.logistics.LogisticsApplication",
+      "projectName": "logistics-tracking-system",
+      "args": ""
+    },
+    {
+      "type": "chrome",
+      "name": "Launch Chrome against localhost:4200",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/frontend"
+    }
+  ]
+}

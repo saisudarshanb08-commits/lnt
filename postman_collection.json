@@ -1,0 +1,597 @@
+{
+  "info": {
+    "_postman_id": "e9b28a47-c3ef-4b4e-9821-lntlogistics2026",
+    "name": "LNT Logistics Shipment and Delivery Tracking System API",
+    "description": "Comprehensive Postman collection for L&T Construction Logistics Shipment and Delivery Tracking System Spring Boot REST API.\n\nCovers:\n- Customers (CRUD)\n- Drivers (CRUD & Available filter)\n- Hubs (CRUD)\n- Shipments (CRUD, Search, Overdue, Assign Driver)\n- Tracking Events (Append milestone, Correction, Shipment status sync)\n- Dashboard Summary\n- Business Rule Validation tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Summary & Overdue Shipments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "summary"]
+            },
+            "description": "Returns counts for shipments by status, overdue shipments count & list, customer, driver and hub metrics."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "1. Get All Customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers"]
+            }
+          }
+        },
+        {
+          "name": "2. Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "1"]
+            }
+          }
+        },
+        {
+          "name": "3. Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUST-9999\",\n  \"name\": \"Larsen & Toubro Geostructure\",\n  \"phone\": \"+91-9844332211\",\n  \"email\": \"geostruct@larsentoubro.com\",\n  \"customerType\": \"CORPORATE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers"]
+            }
+          }
+        },
+        {
+          "name": "4. Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerCode\": \"CUST-1001\",\n  \"name\": \"L&T Heavy Civil Infrastructure Div\",\n  \"phone\": \"+91-9876543210\",\n  \"email\": \"civil.hq@larsentoubro.com\",\n  \"customerType\": \"CORPORATE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "1"]
+            }
+          }
+        },
+        {
+          "name": "5. Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/5",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "5"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drivers",
+      "item": [
+        {
+          "name": "1. Get All Drivers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/drivers",
+              "host": ["{{baseUrl}}"],
+              "path": ["drivers"]
+            }
+          }
+        },
+        {
+          "name": "2. Get Available Drivers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/drivers/available",
+              "host": ["{{baseUrl}}"],
+              "path": ["drivers", "available"]
+            }
+          }
+        },
+        {
+          "name": "3. Get Driver by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/drivers/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["drivers", "1"]
+            }
+          }
+        },
+        {
+          "name": "4. Create Driver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverCode\": \"DRV-8888\",\n  \"fullName\": \"Harpreet Singh Sodhi\",\n  \"phone\": \"+91-9811223344\",\n  \"licenceNumber\": \"PB-01-2021-9988771\",\n  \"availabilityStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/drivers",
+              "host": ["{{baseUrl}}"],
+              "path": ["drivers"]
+            }
+          }
+        },
+        {
+          "name": "5. Update Driver",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverCode\": \"DRV-2001\",\n  \"fullName\": \"Ramesh Kumar Verma (Senior Driver)\",\n  \"phone\": \"+91-9123456701\",\n  \"licenceNumber\": \"MH-02-2015-0098471\",\n  \"availabilityStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/drivers/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["drivers", "1"]
+            }
+          }
+        },
+        {
+          "name": "6. Delete Driver",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/drivers/5",
+              "host": ["{{baseUrl}}"],
+              "path": ["drivers", "5"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hubs",
+      "item": [
+        {
+          "name": "1. Get All Hubs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hubs",
+              "host": ["{{baseUrl}}"],
+              "path": ["hubs"]
+            }
+          }
+        },
+        {
+          "name": "2. Get Hub by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hubs/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["hubs", "1"]
+            }
+          }
+        },
+        {
+          "name": "3. Create Hub",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hubCode\": \"HUB-7777\",\n  \"hubName\": \"Hyderabad HITEC City Dispatch Hub\",\n  \"city\": \"Hyderabad\",\n  \"address\": \"Financial District, Nanakramguda\",\n  \"contactNumber\": \"+91-40-29801007\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hubs",
+              "host": ["{{baseUrl}}"],
+              "path": ["hubs"]
+            }
+          }
+        },
+        {
+          "name": "4. Update Hub",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hubCode\": \"HUB-3001\",\n  \"hubName\": \"Mumbai Central Super Logistics Hub\",\n  \"city\": \"Mumbai\",\n  \"address\": \"Plot 44-46, MIDC Industrial Area, Andheri East\",\n  \"contactNumber\": \"+91-22-28491001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hubs/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["hubs", "1"]
+            }
+          }
+        },
+        {
+          "name": "5. Delete Hub",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hubs/5",
+              "host": ["{{baseUrl}}"],
+              "path": ["hubs", "5"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipments",
+      "item": [
+        {
+          "name": "1. Get All Shipments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments"]
+            }
+          }
+        },
+        {
+          "name": "2. Search Shipments with Filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments?search=Mumbai&status=IN_TRANSIT",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments"],
+              "query": [
+                { "key": "search", "value": "Mumbai" },
+                { "key": "status", "value": "IN_TRANSIT" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Get Shipment by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments", "1"]
+            }
+          }
+        },
+        {
+          "name": "4. Get Shipment by Tracking Number",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/tracking/TRK-2026-0001",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments", "tracking", "TRK-2026-0001"]
+            }
+          }
+        },
+        {
+          "name": "5. Get Shipment Timeline (Tracking Milestone History)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/TRK-2026-0001/timeline",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments", "TRK-2026-0001", "timeline"]
+            }
+          }
+        },
+        {
+          "name": "6. Get Overdue Shipments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/overdue",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments", "overdue"]
+            }
+          }
+        },
+        {
+          "name": "7. Register / Create Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"TRK-2026-9090\",\n  \"customerId\": 1,\n  \"originHubId\": 1,\n  \"driverId\": 1,\n  \"destinationAddress\": \"Bullet Train Terminal Site, BKC\",\n  \"destinationCity\": \"Mumbai\",\n  \"createdDate\": \"2026-11-26\",\n  \"expectedDeliveryDate\": \"2026-11-29\",\n  \"weight\": 1850.50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipments",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments"]
+            }
+          }
+        },
+        {
+          "name": "8. Assign Driver to Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverId\": 4\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipments/4/assign-driver",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments", "4", "assign-driver"]
+            }
+          }
+        },
+        {
+          "name": "9. Update Shipment Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"originHubId\": 1,\n  \"driverId\": 1,\n  \"destinationAddress\": \"Bullet Train Terminal Site, Block G, BKC\",\n  \"destinationCity\": \"Mumbai\",\n  \"createdDate\": \"2026-11-26\",\n  \"expectedDeliveryDate\": \"2026-11-30\",\n  \"weight\": 1950.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipments/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments", "1"]
+            }
+          }
+        },
+        {
+          "name": "10. Delete Shipment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/4",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments", "4"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tracking Events",
+      "item": [
+        {
+          "name": "1. Get All Tracking Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking-events"]
+            }
+          }
+        },
+        {
+          "name": "2. Get Events by Shipment ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events?shipmentId=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking-events"],
+              "query": [
+                { "key": "shipmentId", "value": "2" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Record Status Event (Synchronizes Shipment Status)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": 2,\n  \"eventStatus\": \"OUT_FOR_DELIVERY\",\n  \"hubId\": 2,\n  \"remarks\": \"Shipment departed distribution centre with delivery personnel\",\n  \"updatedBy\": \"Chennai Hub In-Charge\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking-events"]
+            }
+          }
+        },
+        {
+          "name": "4. Correct Tracking Event with Remarks",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shipmentId\": 2,\n  \"eventStatus\": \"IN_TRANSIT\",\n  \"hubId\": 2,\n  \"remarks\": \"Corrected status: vehicle delayed at toll plaza, resuming transit\",\n  \"updatedBy\": \"Senior Supervisor\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking-events", "1"]
+            }
+          }
+        },
+        {
+          "name": "5. Delete Tracking Event",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracking-events/6",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking-events", "6"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Business Rules & Validation (Negative Testing)",
+      "item": [
+        {
+          "name": "Reject: Expected Date Before Created Date (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"TRK-INVALID-DATE\",\n  \"customerId\": 1,\n  \"originHubId\": 1,\n  \"destinationAddress\": \"Metro Site 5\",\n  \"destinationCity\": \"Mumbai\",\n  \"createdDate\": \"2026-11-26\",\n  \"expectedDeliveryDate\": \"2026-11-20\",\n  \"weight\": 500\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipments",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments"]
+            }
+          }
+        },
+        {
+          "name": "Reject: Duplicate Tracking Number (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trackingNumber\": \"TRK-2026-0001\",\n  \"customerId\": 1,\n  \"originHubId\": 1,\n  \"destinationAddress\": \"Site 12\",\n  \"destinationCity\": \"Mumbai\",\n  \"createdDate\": \"2026-11-26\",\n  \"expectedDeliveryDate\": \"2026-11-28\",\n  \"weight\": 200\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shipments",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments"]
+            }
+          }
+        },
+        {
+          "name": "Reject: Delete Shipment with Active History (400 Bad Request)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shipments/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["shipments", "1"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+<nav class="navbar navbar-expand-lg navbar-dark navbar-lnt sticky-top py-2">
+  <div class="container-fluid px-4">
+    <!-- Brand -->
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" routerLink="/">
+      <div class="bg-white text-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; font-weight: 900; color: #005696 !important;">
+        <i class="bi bi-truck text-primary"></i>
+      </div>
+      <div>
+        <div class="lh-1 text-white fs-6">L&amp;T Construction</div>
+        <small class="text-white-50" style="font-size: 0.72rem; letter-spacing: 0.05em;">LOGISTICS &amp; DELIVERY TRACKING</small>
+      </div>
+      <span class="brand-badge ms-2">INTERNAL</span>
+    </a>
+
+    <!-- Mobile Toggle -->
+    <button class="navbar-toggler" type="button" (click)="isNavCollapsed = !isNavCollapsed">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Nav Links -->
+    <div class="collapse navbar-collapse" [class.show]="!isNavCollapsed">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-2">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active text-warning fw-semibold" [routerLinkActiveOptions]="{exact: true}">
+            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/shipments" routerLinkActive="active text-warning fw-semibold">
+            <i class="bi bi-box-seam me-1"></i> Shipments
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/track" routerLinkActive="active text-warning fw-semibold">
+            <i class="bi bi-search me-1"></i> Track Consignment
+          </a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="masterDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-database me-1"></i> Master Data
+          </a>
+          <ul class="dropdown-menu shadow-sm" aria-labelledby="masterDropdown">
+            <li>
+              <a class="dropdown-item" routerLink="/customers">
+                <i class="bi bi-people me-2 text-primary"></i> Customers Directory
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="/drivers">
+                <i class="bi bi-person-badge me-2 text-primary"></i> Drivers Directory
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="/hubs">
+                <i class="bi bi-geo-alt me-2 text-primary"></i> Logistics Hubs
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <!-- Action Button -->
+      <div class="d-flex align-items-center gap-3">
+        <a routerLink="/shipments/new" class="btn btn-warning btn-sm fw-semibold shadow-sm d-flex align-items-center gap-1">
+          <i class="bi bi-plus-circle-fill"></i> New Shipment
+        </a>
+        <div class="text-white-50 d-none d-xl-flex align-items-center gap-2 border-start ps-3 border-secondary">
+          <span class="badge bg-success rounded-pill p-1"><i class="bi bi-check2"></i></span>
+          <small style="font-size: 0.75rem;">MySQL Online</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

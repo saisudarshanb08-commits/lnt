@@ -1,0 +1,179 @@
+<div class="container-fluid px-4 py-4">
+  <!-- Page Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div>
+      <h2 class="h4 fw-bold text-dark mb-1">
+        <i class="bi bi-box-seam-fill text-primary me-2"></i>Shipments &amp; Consignments Registry
+      </h2>
+      <p class="text-muted small mb-0">Track bookings, assign drivers, record status events and monitor delivery status</p>
+    </div>
+    <a routerLink="/shipments/new" class="btn btn-primary btn-sm btn-lnt-primary shadow-sm">
+      <i class="bi bi-plus-circle-fill me-1"></i> Register New Shipment
+    </a>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+    <button type="button" class="btn-close" (click)="successMessage = null"></button>
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+  </div>
+
+  <!-- Filter & Search Bar -->
+  <div class="card mb-4 shadow-sm border-0">
+    <div class="card-body p-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control" placeholder="Search by tracking number, city or customer..." [(ngModel)]="searchTerm" (keyup.enter)="onFilterChange()">
+            <button class="btn btn-outline-secondary" type="button" (click)="onFilterChange()">Search</button>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-funnel text-muted"></i></span>
+            <select class="form-select" [(ngModel)]="selectedStatus" (change)="onFilterChange()">
+              <option value="">All Statuses (Any)</option>
+              <option value="BOOKED">BOOKED (Pending Pickup)</option>
+              <option value="PICKED_UP">PICKED_UP</option>
+              <option value="IN_TRANSIT">IN_TRANSIT</option>
+              <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
+              <option value="DELIVERED">DELIVERED</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="col-md-3 text-md-end text-muted small">
+          Showing <span class="fw-bold text-dark">{{ shipments.length }}</span> shipments
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shipments Table Card -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <div class="text-muted small mt-2">Loading shipment records...</div>
+      </div>
+
+      <div *ngIf="!loading && shipments.length === 0" class="text-center py-5 text-muted">
+        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+        No shipments matching your filter criteria.
+      </div>
+
+      <div *ngIf="!loading && shipments.length > 0" class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Tracking #</th>
+              <th>Customer</th>
+              <th>Origin Hub</th>
+              <th>Destination</th>
+              <th>Status</th>
+              <th>Expected Date</th>
+              <th>Weight</th>
+              <th>Assigned Driver</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of shipments">
+              <td class="fw-bold font-monospace text-primary">
+                <a [routerLink]="['/shipments', s.trackingNumber, 'timeline']" class="text-decoration-none">
+                  {{ s.trackingNumber }}
+                </a>
+              </td>
+              <td>
+                <div class="fw-semibold text-dark">{{ s.customer?.name }}</div>
+                <small class="text-muted font-monospace">{{ s.customer?.customerCode }}</small>
+              </td>
+              <td><span class="badge bg-light text-dark border">{{ s.originHub?.city }}</span></td>
+              <td>
+                <div class="text-dark fw-semibold">{{ s.destinationCity }}</div>
+                <small class="text-muted text-truncate d-inline-block" style="max-width: 180px;">{{ s.destinationAddress }}</small>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClass(s.shipmentStatus)">
+                  {{ s.shipmentStatus }}
+                </span>
+              </td>
+              <td>
+                <div class="small fw-semibold">{{ s.expectedDeliveryDate }}</div>
+                <small class="text-muted">Booked: {{ s.createdDate }}</small>
+              </td>
+              <td class="fw-semibold">{{ s.weight }} kg</td>
+              <td>
+                <div *ngIf="s.driver" class="d-flex align-items-center gap-1">
+                  <span class="badge bg-light text-dark border">
+                    <i class="bi bi-person text-primary me-1"></i>{{ s.driver.fullName }}
+                  </span>
+                  <button class="btn btn-link btn-sm p-0 text-muted" (click)="openAssignModal(s)" title="Reassign Driver">
+                    <i class="bi bi-arrow-repeat"></i>
+                  </button>
+                </div>
+                <button *ngIf="!s.driver" class="btn btn-sm btn-outline-warning text-dark py-0 px-2" (click)="openAssignModal(s)">
+                  <i class="bi bi-person-plus me-1"></i> Assign
+                </button>
+              </td>
+              <td class="text-end">
+                <a [routerLink]="['/shipments', s.trackingNumber, 'timeline']" class="btn btn-sm btn-outline-primary me-2" title="Milestone Timeline &amp; Events">
+                  <i class="bi bi-signpost-split"></i> Track
+                </a>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteShipment(s.shipmentId!, s.trackingNumber)" title="Delete Shipment">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assign Driver Modal -->
+  <div *ngIf="isAssignModalOpen" class="modal fade show d-block" style="background-color: rgba(0,0,0,0.5);" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold text-dark">
+            <i class="bi bi-person-check-fill text-primary me-2"></i>Assign Driver to Consignment
+          </h5>
+          <button type="button" class="btn-close" (click)="closeAssignModal()"></button>
+        </div>
+        <div class="modal-body" *ngIf="selectedShipment">
+          <div class="mb-3 p-2 bg-light rounded border">
+            <div><strong>Tracking Number:</strong> <span class="font-monospace text-primary">{{ selectedShipment.trackingNumber }}</span></div>
+            <div><strong>Destination:</strong> {{ selectedShipment.destinationCity }}</div>
+            <div><strong>Current Driver:</strong> {{ selectedShipment.driver ? selectedShipment.driver.fullName : 'None (Unassigned)' }}</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Select Available Driver <span class="text-danger">*</span></label>
+            <select class="form-select" [(ngModel)]="selectedDriverId">
+              <option [ngValue]="null">-- Select a Driver --</option>
+              <option *ngFor="let d of availableDrivers" [ngValue]="d.driverId">
+                {{ d.fullName }} ({{ d.driverCode }} | Status: {{ d.availabilityStatus }})
+              </option>
+            </select>
+            <small class="text-muted">Only active drivers can be assigned to active consignments.</small>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="closeAssignModal()">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm btn-lnt-primary" (click)="submitDriverAssign()" [disabled]="!selectedDriverId">
+              Confirm Assignment
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

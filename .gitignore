@@ -1,0 +1,33 @@
+# Node / Angular
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+frontend/.cache/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# Java / Maven / Spring Boot
+backend/target/
+backend/*.jar
+backend/*.war
+backend/*.log
+
+# IDE & Editor files
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+*.ipr
+*.iws
+
+# OS Generated
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Archives
+*.zip
+*.tar.gz
